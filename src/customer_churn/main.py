@@ -1,35 +1,32 @@
 from pathlib import Path
 
-from customer_churn.data.visualization import (
-    plot_churn_distribution,
-    plot_monthly_charges_by_churn,
-    plot_tenure_distribution,
+from customer_churn.data.cleaning import (
+    clean_dataset,
+    load_raw_dataset,
+    save_clean_dataset,
 )
-
-from customer_churn.data.exploration import (
-    inspect_data_quality,
-    inspect_dataset,
-    inspect_feature_types,
-    load_dataset,
+from customer_churn.data.quality_report import (
+    generate_quality_report,
 )
 
 
 def main() -> None:
-    dataset_path = Path("data/raw/WA_Fn-UseC_-Telco-Customer-Churn.csv")
+    raw_path = Path("data/raw/WA_Fn-UseC_-Telco-Customer-Churn.csv")
 
-    df = load_dataset(dataset_path)
+    interim_path = Path("data/interim/customer_churn_cleaned.csv")
 
-    inspect_dataset(df)
-    inspect_data_quality(df)
-    inspect_feature_types(df)
+    raw_df = load_raw_dataset(raw_path)
 
-    reports_dir = Path("reports")
+    print("Raw dataset loaded.")
+    print(f"Raw shape: {raw_df.shape}")
 
-    plot_churn_distribution(df, reports_dir)
-    plot_tenure_distribution(df, reports_dir)
-    plot_monthly_charges_by_churn(df, reports_dir)
+    cleaned_df = clean_dataset(raw_df)
 
-    print("\nEDA charts saved in reports/")
+    save_clean_dataset(cleaned_df, interim_path)
+
+    generate_quality_report(raw_df, cleaned_df)
+
+    print(f"\nCleaned dataset saved to: {interim_path}")
 
 
 if __name__ == "__main__":
